@@ -1,0 +1,79 @@
+# Documentação das APIs de Consulta de CPF (Extraídas da Oferta)
+
+Este arquivo contém as definições e exemplos de uso das duas APIs de consulta de CPF encontradas nesta estrutura. Você pode usar estas informações para replicar a funcionalidade em outros projetos.
+
+---
+
+## Opção 1: Accounting Experts API
+Esta é a API principal utilizada no fluxo do Chatbot.
+
+### Endpoint
+- **URL:** `https://api.accountingexperts.site/`
+- **Método:** `GET`
+- **Parâmetro:** `cpf` (apenas números)
+
+### Exemplo de Implementação (jQuery)
+```javascript
+async function checkCpfApi(cpfConsulta) {
+  return new Promise(resolve => {
+    const cpf = String(cpfConsulta || "").replace(/[^\d]+/g, '');
+    const url = `https://api.accountingexperts.site/?cpf=${cpf}`;
+
+    $.ajax({
+      url,
+      method: "GET",
+      dataType: "json",
+      headers: { 'Accept': 'application/json' },
+      success: function (res) {
+        if (res?.nome) {
+          resolve({ status: "success", data: res });
+        } else {
+          resolve({ status: "error", message: res?.error || "CPF não encontrado." });
+        }
+      },
+      error: function () {
+        resolve({ status: "error", message: "Erro na comunicação." });
+      }
+    });
+  });
+}
+```
+
+---
+
+## Opção 2: Meu App Consulta API
+Esta API é utilizada na página de verificação secundária.
+
+### Endpoint
+- **URL:** `https://meuappconsulta.digital/api.php`
+- **Método:** `GET`
+- **Parâmetros:** 
+  - `cpf`: O número do CPF.
+  - `_`: Timestamp para evitar cache (opcional).
+
+### Exemplo de Implementação (Fetch API)
+```javascript
+async function buscarDadosCPF(cpf) {
+  try {
+    const response = await fetch(`https://meuappconsulta.digital/api.php?cpf=${cpf}&_=${Date.now()}`);
+    if (!response.ok) throw new Error(`Erro API: ${response.status}`);
+    const data = await response.json();
+    return data; // Retorna objeto com array 'dados'
+  } catch (error) {
+    console.error("Erro ao buscar dados:", error);
+    return null; 
+  }
+}
+```
+
+---
+
+## Dados Comumente Retornados
+Ambas as APIs costumam retornar os seguintes campos quando o CPF é válido:
+- `nome`: Nome completo do titular.
+- `nascimento` / `data_nascimento`: Data de nascimento.
+- `mae` / `nome_mae`: Nome da mãe.
+- `sexo`: Sexo do titular.
+
+---
+*Nota: Certifique-se de tratar erros de CORS e limites de consulta ao implementar em novos domínios.*
